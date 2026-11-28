@@ -50,11 +50,12 @@ Every event is a `RealtimeEvent`:
 | `type` | `"message"`, `"private"`, `"notice"`, `"success"`, `"error"`, `"reconnect"` or `"close"` |
 | `message` | the [`JSON`](/introduction/getting-started#json-values) value that was sent, or a status text |
 | `sender` | user ID of the sender (message, private, notice) |
+| `senderType` | who sent a message or private event: `"owner"`, `"admin"` or `"user"`, set by the server |
 | `senderCid` | connection ID of the sender, `"cid:..."` |
 | `senderRid` | the group it came through |
 | `code` | on notices: `"USER_JOINED"`, `"USER_LEFT"` or `"USER_DISCONNECTED"` |
 
-`event.json` gives the same event as one object with the skapi-js keys (`type`, `message`, `sender`, `sender_cid`, `sender_rid`, `code`).
+`event.json` gives the same event as one object with the skapi-js keys (`type`, `message`, `sender`, `sender_type`, `sender_cid`, `sender_rid`, `code`).
 
 | type | |
 |---|---|
@@ -62,11 +63,13 @@ Every event is a `RealtimeEvent`:
 | `"private"` | a message sent to you by user ID |
 | `"notice"` | someone joined, left or was disconnected from your group; `sender` is that user. A disconnect comes as `USER_DISCONNECTED` followed by `USER_LEFT`. |
 | `"success"` | the connection is open: the first time, and after each successful reconnect |
-| `"error"` | the connection dropped (`"Skapi: WebSocket unexpected close."`), or could not reopen because the user signed out |
+| `"error"` | the connection dropped (`"Skapi: WebSocket unexpected close."`), could not reopen because the user signed out, or the server refused a message you sent (see [Send Limits](/realtime/limits)) |
 | `"reconnect"` | an attempt to reopen the connection follows, one event per attempt |
 | `"close"` | you closed the connection |
 
 Connection events (`success`, `error`, `reconnect`, `close`) carry only `type` and `message`.
+
+`senderType` is `"owner"` (the project owner), `"admin"` (a user in access group `90` to `99`) or `"user"`. The server sets it from the sender's login, never the sender, so no user can send a message that arrives as `"admin"`. It is `nil` on notices and connection events. See [Trusting the Sender](/realtime/trust).
 
 ## Staying connected
 

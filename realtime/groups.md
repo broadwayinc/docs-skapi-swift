@@ -56,6 +56,14 @@ try await skapi.postRealtime(
 
 `title` and `body` are required strings, together at most 3 KB. By default the notification is sent only to recipients who are not connected; `"always": true` sends it to everyone. A message with a notification is never sent together with other posts. The notification is a web push: it does not reach the iOS or macOS app itself (see [Not Included](/introduction/not-included)).
 
+### Send limits
+
+The project owner can limit how many realtime messages and notifications each user sends in a minute. A message the server refuses still returns `Message sent.` here; the refusal reaches your callback as an `"error"` event. See [Send Limits](/realtime/limits).
+
+### Who sent it
+
+Every `"message"` and `"private"` event carries `senderType` (`"owner"`, `"admin"` or `"user"`), set by the server from the sender's login. Use it, not a label inside the message, to tell an admin's message from a user's. See [Trusting the Sender](/realtime/trust).
+
 ## Listing groups
 
 [getRealtimeGroups(_:fetchOptions:)](/api-reference/realtime#getrealtimegroups) lists the groups that have members right now:

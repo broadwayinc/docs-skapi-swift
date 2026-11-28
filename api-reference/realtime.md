@@ -8,7 +8,7 @@ See [Connecting to Realtime](/realtime/connecting) and [Groups and Messages](/re
 func connectRealtime(_ callback: @escaping @Sendable (RealtimeEvent) -> Void) async throws
 ```
 
-Opens the realtime connection and returns once it is open. `callback` runs on a background task for every event; hop to the main actor for UI work. See [Events](/realtime/connecting#events). Called again while connected, it only swaps the callback (also on a connection opened for [onRequestStatus](/api-reference/api-bridge#onrequeststatus), which is then yours and no longer closed for you; one still opening is waited for). The connection reopens on its own after a drop. Request status frames (`CSR_STATUS`) never reach `callback`.
+Opens the realtime connection and returns once it is open. `callback` runs on a background task for every event; hop to the main actor for UI work. See [Events](/realtime/connecting#events). `"message"` and `"private"` events carry `senderType` (`"owner"`, `"admin"` or `"user"`), set by the server from the sender's login; see [Trusting the Sender](/realtime/trust). Called again while connected, it only swaps the callback (also on a connection opened for [onRequestStatus](/api-reference/api-bridge#onrequeststatus), which is then yours and no longer closed for you; one still opening is waited for). The connection reopens on its own after a drop. Request status frames (`CSR_STATUS`) never reach `callback`.
 
 ```swift
 try await skapi.connectRealtime { event in
@@ -61,6 +61,15 @@ func postRealtime(_ message: JSON, recipient: String, notification: JSON? = nil)
 Sends any JSON value to a user (`recipient` is a user ID) or to the group you joined (`recipient` is its name). Returns `{"type": "success", "message": "Message sent."}`.
 
 `notification`: `["title": String, "body": String, "config"?: ["always": Bool]]`, a web push for recipients in a browser. See [Notifications](/realtime/groups#notifications).
+
+The return value means the message left this app. The server then checks the project's [send limits](/realtime/limits); a refusal reaches the `connectRealtime` callback as an event with `type` `"error"` and one of these `message` texts:
+
+| message | what happens |
+|---|---|
+| `Limit reached: a user can send N realtime messages a minute.` | The message is not delivered. |
+| `This project does not allow users to send realtime messages.` | The message is not delivered. |
+| `Limit reached: a user can send N notifications a minute. The notification was not sent.` | The message is delivered, without its notification. |
+| `This project does not allow users to send notifications. The notification was not sent.` | The message is delivered, without its notification. |
 
 ### Errors
 
@@ -127,6 +136,7 @@ struct RealtimeEvent {
     let type: String
     let message: JSON
     let sender: String?
+    let senderType: String?
     let senderCid: String?
     let senderRid: String?
     let code: String?
@@ -139,9 +149,10 @@ struct RealtimeEvent {
 | `type` | `"message"`, `"private"`, `"notice"`, `"success"`, `"error"`, `"reconnect"` or `"close"` |
 | `message` | the JSON value that was sent, or a status text |
 | `sender` | user ID of the sender (message, private, notice) |
+| `senderType` | `"owner"`, `"admin"` or `"user"`, set by the server from the sender's login; `nil` on notices and connection events. See [Trusting the Sender](/realtime/trust). |
 | `senderCid` | connection ID of the sender, `"cid:..."` |
 | `senderRid` | the group it came through |
 | `code` | on notices: `USER_JOINED`, `USER_LEFT` or `USER_DISCONNECTED` |
-| `json` | the event as an object with the skapi-js keys: `type`, `message`, `sender`, `sender_cid`, `sender_rid`, `code` |
+| `json` | the event as an object with the skapi-js keys: `type`, `message`, `sender`, `sender_type`, `sender_cid`, `sender_rid`, `code` |
 
 See [Events](/realtime/connecting#events).
