@@ -11,6 +11,7 @@
 New:
 
 - **`senderType` on realtime messages.** [`RealtimeEvent`](/api-reference/realtime#realtimeevent) has a new field `senderType` (and `event.json` the key `"sender_type"`): `"owner"` (the project owner), `"admin"` (access group `90` to `99`) or `"user"`, on `"private"` and `"message"` events (`nil` on notices and connection events). It is set by the server from the sender's login, so an app can show an admin's message as official and know no user can imitate it. See [Trusting the Sender](/realtime/trust).
+- **A changed access applies at once.** When an admin lowers a user's access group, blocks or disables them, the server refuses the user's old login at once (blocked: `INVALID_REQUEST` "The account has been blacklisted."); for a lowered access group the SDK refreshes the login and sends the request again by itself, so the user carries on with the new access group.
 - `skapiVersion` reads `"2.8.0"`.
 
 **Server changes, for every SDK version**
