@@ -62,7 +62,7 @@ The project's name and settings, and the caller as the server sees it. `refresh:
 }
 ```
 
-`"encryption_recovery"` is there only with encryption on and a signed-in user. It holds the user's encryption recovery code on the first call after it was created (their first password login with encryption on), and `null` after that, with a `"message"` saying what to do. See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
+`"encryption_recovery"` is there only with encryption on and a signed-in user. It holds the user's encryption recovery code on the first call after it was created (their first sign-in with encryption on, with a password or with [openIdLogin](/api-reference/authentication#openidlogin)), and `null` after that, with a `"message"` saying what to do. See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
 
 ## appDidReturn
 

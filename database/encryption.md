@@ -5,9 +5,9 @@ skapi-swift can encrypt the `data` of private records, and the files attached to
 ::: danger A lost password means lost data
 **If a user loses their password, their encrypted private data is lost.** Resetting the password gets them back into their account, but it cannot open their encrypted records. Nobody can recover them: not you, and not Skapi.
 
-The **only** way back is the user's [encryption recovery code](#encryption-recovery-codes), and only if they saved it **while they still had access to their account**: the code shown once at their first login with encryption on (in `getConnectionInfo()["encryption_recovery"]`), or a new one from `regenerateEncryptionRecoveryCode()`. Once the password is lost, a code can no longer be made.
+The **only** way back is the user's [encryption recovery code](#encryption-recovery-codes), and only if they saved it **while they still had access to their account**: the code shown once at their first login with encryption on (in `getConnectionInfo()["encryption_recovery"]`), or a new one from `regenerateEncryptionRecoveryCode()`. Once the password is lost, a code can be made only on a device still signed in and unlocked (see [If the code is lost](#when-the-recovery-code-is-needed)).
 
-Before you turn encryption on, make sure your app shows the code to your users and tells them to keep it, and warn them in your password reset flow.
+Before you turn encryption on, make sure your app shows the code to your users and tells them to keep it, and warn them in your password reset flow. See [When the recovery code is needed](#when-the-recovery-code-is-needed).
 :::
 
 It is off by default, and it covers less than "everything is encrypted". In particular:
@@ -102,7 +102,9 @@ While locked, private records read as `data: null` with `encrypted: {"status": "
 
 Encryption works for OpenID users with nothing extra to do. With encryption on, [openIdLogin](/api-reference/authentication#openidlogin) signs in with the password Skapi makes for the account, as it did before 2.8.0, and the SDK sets up and unlocks the keyring with that password, the same way as a password login. The first OpenID sign-in creates the keyring and the [encryption recovery code](#encryption-recovery-codes), so show the code to OpenID users too. See [Record encryption](/authentication/openid#record-encryption).
 
-The app never sees that password, so it cannot pass it to `unlockEncryption(password:)`. A session restored at launch opens from this device's Keychain, see [Remembering this device](#remembering-this-device). When there is no remembered key (for example with `persistDevice: false`), call `openIdLogin()` again to unlock a restored session of an OpenID user.
+When the keyring is locked under something else, `openIdLogin()` signs in and encryption stays locked (`getEncryptionStatus()` reads `"locked"`): after a password account that already had encryption set up (it signed in with its password while encryption was on) was [merged](/authentication/openid#merging-with-an-existing-account) with OpenID, or, rarely, after the project's OpenID logger was registered again or Skapi changed the server key the OpenID sign-in is made with. One unlock with the encryption recovery code in that session (after a merge, `unlockEncryption(password:)` with the old password also works) fixes it for every later OpenID sign-in on any device. A merged account that never had encryption set up needs no code: that first OpenID sign-in sets encryption up. See [When the recovery code is needed](#when-the-recovery-code-is-needed).
+
+The app never sees the password Skapi makes, so it cannot pass it to `unlockEncryption(password:)`. A session restored at launch opens from this device's Keychain, see [Remembering this device](#remembering-this-device). When there is no remembered key (for example with `persistDevice: false`), call `openIdLogin()` again to unlock a restored session of an OpenID user.
 
 ## Remembering this device
 
@@ -136,15 +138,72 @@ With `withheld: .sentinel`, `data` is `{"__skapi_no_access__": true, "reason": .
 
 [changePassword](/authentication/password) adds a wrap under the new password **before** the password changes. Encryption must be unlocked, or it throws `ENCRYPTION_LOCKED` and the password stays as it was. Right after launch, `changePassword` first waits for the unlock from this device's Keychain to finish, so a session that is being unlocked is not taken for a locked one.
 
-A **reset** ([forgotPassword](/api-reference/authentication#forgotpassword) and [resetPassword](/api-reference/authentication#resetpassword)) proves the e-mail address, not the old password, so it cannot open the keyring. After a reset, the user's encrypted data opens only with their encryption recovery code.
+A **reset** ([forgotPassword](/api-reference/authentication#forgotpassword) and [resetPassword](/api-reference/authentication#resetpassword)) proves the e-mail address, not the old password, so it cannot open the keyring. After a reset, the user's encrypted data opens with their encryption recovery code (or on a device still signed in and unlocked, which can also make a new code), see [When the recovery code is needed](#when-the-recovery-code-is-needed).
 
 ### Changes from two devices at once
 
 A password change (and the cleanup of the old password's wrap after it), an encryption recovery code used with `unlockEncryptionWithRecoveryCode`, and a new one from `regenerateEncryptionRecoveryCode()` each change the user's keyring. Each reads the latest keyring again right before it saves, keeps what another device added in the meantime, and applies only its own changes: the wraps it adds and the wraps it removes. A wrap another device just added, for example the new password's wrap from a `changePassword` there, stays, and a wrap this device removed is not written back. With one device, nothing is different.
 
+## When the recovery code is needed
+
+**Why it exists.** The key to a user's encrypted records is locked with their password, on their device. Skapi never sees a password user's password, so Skapi cannot open that user's encrypted data. [OpenID users](#openid-users) in an app with encryption on are different: their key is locked with the password Skapi makes for the account. A password reset proves the user controls their e-mail, not that they know the old password, so after a reset nothing can open the key except the [encryption recovery code](#encryption-recovery-codes), or a device still signed in and unlocked (or one that unlocks from its Keychain at launch), which can also make a new code. That is on purpose.
+
+Skapi never stores the code. Your app gets it once, from [getConnectionInfo()](#encryption-recovery-codes) in `"encryption_recovery"` after the user's first sign-in with encryption on, and each recovery unlock returns the next one in `"encryptionRecoveryCode"`. Your app must show it to the user and tell them to keep it. Every use issues a new code, and the old one stops working.
+
+The rule is the same for password accounts and for [OpenID](/authentication/openid) accounts.
+
+**The code is needed once, in these cases:**
+
+| Case | What the user does |
+|---|---|
+| **After a forgotten-password reset** ([forgotPassword](/api-reference/authentication#forgotpassword), then [resetPassword](/api-reference/authentication#resetpassword)) | Sign in with `login(email:password:)` and the new password, then `unlockEncryptionWithRecoveryCode(code, password: newPassword)`. |
+| **After a password account is merged with OpenID** ([openIdLogin](/api-reference/authentication#openidlogin) with [`merge`](/authentication/openid#merging-with-an-existing-account)), only when the account already had encryption set up (it signed in with its password while encryption was on). Otherwise that first OpenID sign-in sets encryption up and no code is needed. | Sign in with `openIdLogin()`, then `unlockEncryptionWithRecoveryCode(code)`. A user who still knows the old password can call [unlockEncryption(password:)](/api-reference/encryption#unlockencryption) with it instead. |
+| **OpenID accounts, rare:** the project's OpenID logger was deleted and registered again | Sign in with `openIdLogin()`, then `unlockEncryptionWithRecoveryCode(code)`. Only the code works here. |
+| **OpenID accounts, rare:** each change of the server key Skapi uses for OpenID sign-in | Sign in with `openIdLogin()`, then `unlockEncryptionWithRecoveryCode(code)`. Only the code works here. |
+
+After that one unlock, every later sign-in opens encryption by itself: after a reset, `login(email:password:)` with the new password; after a merge, a logger registered again or a server key change, `openIdLogin()` on any device (when the unlock was made in an `openIdLogin()` session, see below).
+
+**The code is not needed:**
+
+- A normal sign-in, with a password or with OpenID, on any device.
+- [changePassword](/authentication/password#changing-the-password) while signed in. The SDK moves the key to the new password by itself (see [Changing a password](#changing-a-password)).
+- Turning encryption off and on again in your app.
+
+**After a reset**, the user signs in with the new password and passes it with the code:
+
+```swift
+try await skapi.login(email: "user@example.com", password: "new password")   // encryption stays locked
+let res = try await skapi.unlockEncryptionWithRecoveryCode("XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX", password: "new password")
+// res["repaired"]: true, the key is now locked under the new password
+if let newCode = res["encryptionRecoveryCode"]?.string {
+    showRecoveryCode(newCode)   // a NEW code: the one just used no longer works
+}
+```
+
+`password` is checked first, see [Encryption recovery codes](#encryption-recovery-codes).
+
+**After a merge, a logger registered again or a server key change**, the user signs in with `openIdLogin()` and the app passes the code only:
+
+```swift
+_ = try await skapi.openIdLogin(token: token, id: "google")
+_ = await skapi.getEncryptionStatus()["status"]   // "locked"
+let res = try await skapi.unlockEncryptionWithRecoveryCode("XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX")
+if let newCode = res["encryptionRecoveryCode"]?.string {
+    showRecoveryCode(newCode)   // a NEW code: show it
+}
+```
+
+The records open, and the SDK also locks the key with the OpenID sign-in, so every later `openIdLogin()`, after a sign-out or on another device, opens encryption without the code. `unlockEncryption(password:)` with the old password does the same after a merge. `repaired` is `false` here: it only reports a key locked under a `password` you passed. Leave `password:` out in this session: it is not checked there, and passing one replaces the old password locks with that string, so the old password stops opening the records (OpenID sign-in still does).
+
+This works only in the session that `openIdLogin()` signed in (also when it finished with [verifyMFA](/api-reference/authentication#verifymfa)). A session restored at launch cannot do it. There the unlock opens the records, and the key is kept in this device's Keychain until [logout](/api-reference/authentication#logout) removes it (with `persistDevice: false`, for this session only; see [Remembering this device](#remembering-this-device)). No lock is added for the OpenID sign-in, so the next `openIdLogin()`, on another device or on this one after a sign-out, leaves encryption locked and needs the code again (the new one the unlock returned). Call `openIdLogin()` first, then unlock.
+
+**OpenID accounts after a forgotten-password reset.** A reset gives the account a password of its own (see [A password of their own](/authentication/openid#a-password-of-their-own)). In an app with encryption on, `openIdLogin()` is then refused. The usual error is `ACCOUNT_EXISTS` (`The account already exists.`), and calling again with `merge` does not help. `INVALID_REQUEST` (`This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.`) appears only when that password was set while the app had encryption off, through a 2.8.0 OpenID sign-in and a reset code sent to the e-mail the provider shares. Updating the SDK does not change this in an encryption app: the user signs in with `login(email:password:)` and the new password, and follows the reset case above. In an app without encryption, from skapi-swift 2.8.0, both sign-ins work only when the reset code went to the e-mail the OpenID provider shares; see [A password of their own](/authentication/openid#a-password-of-their-own).
+
+**If the code is lost.** While the user is still signed in and unlocked on some device (one that unlocks from its Keychain at launch counts), call [regenerateEncryptionRecoveryCode()](/api-reference/encryption#regenerateencryptionrecoverycode) there for a new code. Do it before any password reset: a reset signs every other device out within a day. After a reset with no code and no device still unlocked, the encrypted records cannot be opened again. With `recovery: .none` there is no code at all.
+
 ## Encryption recovery codes
 
-**When a user forgets their password and resets it, they lose access to their encrypted private records, unless they saved their encryption recovery code.** The code is the only way back. It is not the code `forgotPassword()` e-mails: that one resets the account password, this one unlocks the encrypted data.
+**When a user forgets their password and resets it, they lose access to their encrypted private records, unless they saved their encryption recovery code.** The code is the only way back, apart from a device still signed in and unlocked, which can make a new code (see [If the code is lost](#when-the-recovery-code-is-needed)). It is not the code `forgotPassword()` e-mails: that one resets the account password, this one unlocks the encrypted data.
 
 There are two ways to get one, and both work only while the user still has access:
 
@@ -162,15 +221,13 @@ if let code = recovery?["code"]?.string {
 
 2. **A new one, any time, with [regenerateEncryptionRecoveryCode()](/api-reference/encryption#regenerateencryptionrecoverycode).** It needs the user signed in and unlocked, and the old code stops working.
 
-After a password reset, sign in with the new password and unlock with the saved code, giving the new password so every later login unlocks normally. This is needed once:
+How and when to use the code, with [unlockEncryptionWithRecoveryCode(_:password:)](/api-reference/encryption#unlockencryptionwithrecoverycode), is in [When the recovery code is needed](#when-the-recovery-code-is-needed). It returns:
 
 ```swift
-try await skapi.login(email: "user@example.com", password: "new password")   // encryption stays locked: the keyring is sealed under the old password
-let res = try await skapi.unlockEncryptionWithRecoveryCode("XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX", password: "new password")
 // {"status": "unlocked", "repaired": true, "encryptionRecoveryCode": "<a new code>"}
 ```
 
-`password` is checked first. Before anything is changed, the SDK asks the sign-in service whether it is the account's current password. When it is not, the call throws `INCORRECT_USERNAME_OR_PASSWORD` (`The password is not this account's current password.`) and nothing changes: the keyring, the saved encryption recovery code and the session stay as they were, so a typo cannot leave the data sealed under a password nobody knows. Too many tries in a row throw `REQUEST_EXCEED`. The check does not sign the user in again: the session, its stored tokens and your login listeners are left alone. A session that [openIdLogin](#openid-users) signed in is not checked this way, because the app never saw the account's password; there the call works as before.
+In `unlockEncryptionWithRecoveryCode(_:password:)`, `password` is checked first. Before anything is changed, the SDK asks the sign-in service whether it is the account's current password. When it is not, the call throws `INCORRECT_USERNAME_OR_PASSWORD` (`The password is not this account's current password.`) and nothing changes: the keyring, the saved encryption recovery code and the session stay as they were, so a typo cannot leave the data sealed under a password nobody knows. Too many tries in a row throw `REQUEST_EXCEED`. The check does not sign the user in again: the session, its stored tokens and your login listeners are left alone. A session that [openIdLogin](#openid-users) signed in is not checked this way, because the app never saw the account's password: leave `password:` out there (see [When the recovery code is needed](#when-the-recovery-code-is-needed)).
 
 Using a code replaces it: save the new one. With `recovery: .none` no code is ever made.
 

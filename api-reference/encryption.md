@@ -51,7 +51,7 @@ Does not throw. Waits for an unlock from this device's remembered key that is st
 func unlockEncryption(password: String) async throws -> JSON
 ```
 
-Opens the keyring with the password. Returns `{"status": "unlocked"}`. With `persistDevice`, this device remembers the key from then on. It never sets encryption up: that happens at the first login with the password, so an account that has never logged in with its password gets `NOT_EXISTS`. See [Unlocking](/database/encryption#unlocking).
+Opens the keyring with the password. Returns `{"status": "unlocked"}`. In a session that [openIdLogin](/api-reference/authentication#openidlogin) signed in after a password account that already had encryption set up was merged with OpenID, the account's old password opens it here, and the key is also locked with the OpenID sign-in, so every later `openIdLogin()` on any device opens it by itself (see [When the recovery code is needed](/database/encryption#when-the-recovery-code-is-needed)). With `persistDevice`, this device remembers the key from then on. It never sets encryption up: that happens at the first login with the password, or at the first `openIdLogin()`, so an account that has never signed in either way gets `NOT_EXISTS`. See [Unlocking](/database/encryption#unlocking).
 
 | code | message |
 |---|---|
@@ -85,7 +85,7 @@ if skapi.isWithheld(record["data"]) { /* this session cannot read it */ }
 
 ## Encryption recovery code
 
-Shown once, in [getConnectionInfo](/api-reference/connection#getconnectioninfo) as `"encryption_recovery"`, after the first login with encryption on, with a password or with [openIdLogin](/api-reference/authentication#openidlogin). See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
+Shown once, in [getConnectionInfo](/api-reference/connection#getconnectioninfo) as `"encryption_recovery"`, after the first login with encryption on, with a password or with [openIdLogin](/api-reference/authentication#openidlogin). See [Encryption recovery codes](/database/encryption#encryption-recovery-codes) and [When the recovery code is needed](/database/encryption#when-the-recovery-code-is-needed).
 
 ## unlockEncryptionWithRecoveryCode
 
@@ -93,7 +93,16 @@ Shown once, in [getConnectionInfo](/api-reference/connection#getconnectioninfo) 
 func unlockEncryptionWithRecoveryCode(_ code: String, password: String? = nil) async throws -> JSON
 ```
 
-Unlocks encryption with the saved encryption recovery code, for a user signed in after a password reset. With `password`, the keyring opens with that password from now on. `password` must be the account's current password: it is checked with the sign-in service before anything changes, and the session, its stored tokens and the login listeners are left alone. A session that [openIdLogin](/api-reference/authentication#openidlogin) signed in is not checked, since the app never saw its password. The code is replaced by a new one. See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
+Unlocks encryption with the saved encryption recovery code. The user needs it once, in these cases (the same for password and OpenID accounts):
+
+- **After a forgotten-password reset:** sign in with [login](/api-reference/authentication#login) and the new password, then call it with the code and `password:` set to the new password.
+- **After a password account is merged with OpenID** ([openIdLogin](/api-reference/authentication#openidlogin) with `merge`), only when the account already had encryption set up (it signed in with its password while encryption was on): sign in with `openIdLogin()`, then call it with the code only. [unlockEncryption(password:)](#unlockencryption) with the old password also works. Otherwise that first OpenID sign-in sets encryption up and no code is needed.
+- **OpenID accounts, rare:** after the project's OpenID logger was deleted and registered again: sign in with `openIdLogin()`, then call it with the code only.
+- **OpenID accounts, rare:** after each change of the server key Skapi uses for OpenID sign-in: sign in with `openIdLogin()`, then call it with the code only.
+
+It is not needed for a normal sign-in, with a password or with OpenID, on any device, after [changePassword](/api-reference/authentication#changepassword) while signed in, or after the app turns encryption off and on. See [When the recovery code is needed](/database/encryption#when-the-recovery-code-is-needed).
+
+With `password`, the keyring opens with that password from now on, and the older password locks are removed. `password` must be the account's current password: it is checked with the sign-in service before anything changes, and the session, its stored tokens and the login listeners are left alone. In a session that [openIdLogin](/api-reference/authentication#openidlogin) signed in, `password` is not checked, since the app never saw the account's password: leave it out there. In that session the call also locks the key with the OpenID sign-in, so every later `openIdLogin()` on any device opens encryption without the code; a session restored at launch cannot do this, and its unlock holds on this device only. The code is replaced by a new one, returned in `encryptionRecoveryCode`: show it to the user, the old one stops working. See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
 
 ```json
 {"status": "unlocked", "repaired": <Bool>, "encryptionRecoveryCode": "<new code>" | null}
