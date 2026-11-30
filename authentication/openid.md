@@ -88,7 +88,7 @@ If the account also has [two-step login](#two-step-login) on, it then signs in w
 
 ## Record encryption
 
-With [record encryption](/database/encryption) on (`Skapi(projectId: "<Project ID>", encryption: EncryptionOptions())`), `openIdLogin()` signs in the way it did before 2.8.0, and nothing changes for these apps. OpenID users still [cannot use encryption](/database/encryption#turning-it-on). In such an app an account that holds a password of its own (after a password reset) cannot sign in with OpenID: `openIdLogin()` throws `INVALID_REQUEST` (`This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.`), and the user signs in with `login()`.
+With [record encryption](/database/encryption) on (`Skapi(projectId: "<Project ID>", encryption: EncryptionOptions())`), `openIdLogin()` signs in the way it did before 2.8.0, with the password Skapi makes for the account, and nothing changes for these apps. Encryption works for OpenID users with nothing extra to set up: the SDK sets up and unlocks the user's keyring with that password, exactly as for a password login, and the first OpenID sign-in creates the [encryption recovery code](/database/encryption#encryption-recovery-codes), so show it to OpenID users too. See [OpenID users](/database/encryption#openid-users). In such an app an account that holds a password of its own (after a password reset) cannot sign in with OpenID: `openIdLogin()` throws `INVALID_REQUEST` (`This account has its own password. Update the app to the latest Skapi SDK to sign in with OpenID, or sign in with the password.`), and the user signs in with `login()`.
 
 ## Older SDK versions
 

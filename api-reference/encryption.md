@@ -39,7 +39,7 @@ Does not throw. Waits for an unlock from this device's remembered key that is st
 
 ```json
 {"status": "disabled"}
-{"status": "locked", "reason": "NO_SESSION_KEY" | "OPENID_UNSUPPORTED", "user_id"?: "...", "fingerprint"?: "..."}
+{"status": "locked", "reason": "NO_SESSION_KEY", "user_id"?: "...", "fingerprint"?: "..."}
 {"status": "unlocked", "user_id": "...", "fingerprint": "..."}
 ```
 
@@ -85,7 +85,7 @@ if skapi.isWithheld(record["data"]) { /* this session cannot read it */ }
 
 ## Encryption recovery code
 
-Shown once, in [getConnectionInfo](/api-reference/connection#getconnectioninfo) as `"encryption_recovery"`, after the first password login with encryption on. See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
+Shown once, in [getConnectionInfo](/api-reference/connection#getconnectioninfo) as `"encryption_recovery"`, after the first login with encryption on, with a password or with [openIdLogin](/api-reference/authentication#openidlogin). See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
 
 ## unlockEncryptionWithRecoveryCode
 
@@ -93,11 +93,13 @@ Shown once, in [getConnectionInfo](/api-reference/connection#getconnectioninfo) 
 func unlockEncryptionWithRecoveryCode(_ code: String, password: String? = nil) async throws -> JSON
 ```
 
-Unlocks encryption with the saved encryption recovery code, for a user signed in after a password reset. With `password`, the keyring opens with that password from now on. The code is replaced by a new one.
+Unlocks encryption with the saved encryption recovery code, for a user signed in after a password reset. With `password`, the keyring opens with that password from now on. `password` must be the account's current password: it is checked with the sign-in service before anything changes, and the session, its stored tokens and the login listeners are left alone. A session that [openIdLogin](/api-reference/authentication#openidlogin) signed in is not checked, since the app never saw its password. The code is replaced by a new one. See [Encryption recovery codes](/database/encryption#encryption-recovery-codes).
 
 ```json
-{"status": "unlocked", "repaired": true, "encryptionRecoveryCode": "<new code>"}
+{"status": "unlocked", "repaired": <Bool>, "encryptionRecoveryCode": "<new code>" | null}
 ```
+
+`repaired` is `true` when `password` was given.
 
 `encryptionRecoveryCode` is `null` with `recovery: .none`.
 
@@ -106,6 +108,8 @@ Unlocks encryption with the saved encryption recovery code, for a user signed in
 | `INVALID_REQUEST` | `Encryption is not enabled for this instance.` |
 | `INVALID_REQUEST` | `User login is required. Reset the password and log in first, then use the encryption recovery code.` |
 | `INVALID_PARAMETER` | `"code" is required.` |
+| `INCORRECT_USERNAME_OR_PASSWORD` | `The password is not this account's current password.` (nothing is changed) |
+| `REQUEST_EXCEED` | `Too many attempts. Please try again later.` |
 | `NOT_EXISTS` | `This account has no encryption keyring, so there is nothing to recover.` |
 | `ENCRYPTION_BAD_RECOVERY_CODE` | `That does not look like an encryption recovery code: expected 28 characters, got <n>.` / `... "<c>" is not a valid character.` / `That encryption recovery code has a typo in it: the check characters do not match.` / `That encryption recovery code did not open the keyring. ...` |
 

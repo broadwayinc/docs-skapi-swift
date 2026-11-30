@@ -40,12 +40,12 @@ Records outside the `"private"` group are never encrypted.
 
 > The provider cannot recover the record's `data` by reading its own database. It *can* obtain that record's data key by serving a forged public key at the moment the user shares, which the user can detect by comparing key fingerprints, and which `trustPolicy: .strict` prevents outright.
 
-Both are bounded by the password. The key is derived with PBKDF2 (600,000 rounds), so a short password falls to an offline attack. Encryption works with any valid account password, so it is exactly as strong as the password the user chose. **When you use client-side encryption, encourage your users to use longer passwords**, for example with a hint in your signup and password-change screens.
+Both are bounded by the password. For an OpenID user, that is the password Skapi makes for the account and hands to the SDK at each OpenID sign-in; the user never types it. The key is derived with PBKDF2 (600,000 rounds), so a short password falls to an offline attack. Encryption works with any valid account password, so it is exactly as strong as the password the user chose. **When you use client-side encryption, encourage your users to use longer passwords**, for example with a hint in your signup and password-change screens.
 
 ## Turning it on
 
-::: warning Users who log in with OpenID cannot use encryption
-An OpenID user ([openIdLogin](/api-reference/authentication#openidlogin)) signs in through the provider, without a password, so a key made from a password would not protect anything from the provider. Their encryption stays locked (`OPENID_UNSUPPORTED`): they **cannot save records with `"access_group": "private"`** (`ENCRYPTION_LOCKED`), and encrypted records shared with them read as `null`. Their other records work as usual.
+::: tip Users who log in with OpenID
+Encryption works for OpenID users ([openIdLogin](/api-reference/authentication#openidlogin)) with nothing extra to set up. See [OpenID users](#openid-users).
 :::
 
 ```swift
@@ -82,9 +82,9 @@ rec?["encrypted"]   // {"status": "encrypted", "recipients": ["<your user id>"]}
 
 ## Unlocking
 
-Signing in with a password ([login](/authentication/login), [signup](/authentication/signup) with `login`, or [verifyMFA](/authentication/mfa)) unlocks encryption. The first time, it also sets up the user's keyring: a random master key wrapped under the password, and a key pair for sharing. If two devices set it up for the same user at the same moment, the first keyring kept wins: the other device uses it and removes its own keyring and public key. An account left with a stray public key on top (by an older SDK, or a removal that failed) is repaired when it unlocks: the user's real public key is published again and the stray one is removed. A user who pinned the stray fingerprint gets `ENCRYPTION_PEER_KEY_CHANGED` and must pin the new one.
+Signing in with a password ([login](/authentication/login), [signup](/authentication/signup) with `login`, or [verifyMFA](/authentication/mfa)) unlocks encryption, and so does [openIdLogin](#openid-users). The first time, it also sets up the user's keyring: a random master key wrapped under the password, and a key pair for sharing. If two devices set it up for the same user at the same moment, the first keyring kept wins: the other device uses it and removes its own keyring and public key. An account left with a stray public key on top (by an older SDK, or a removal that failed) is repaired when it unlocks: the user's real public key is published again and the stray one is removed. A user who pinned the stray fingerprint gets `ENCRYPTION_PEER_KEY_CHANGED` and must pin the new one.
 
-A session restored at launch is unlocked from this device's Keychain, see [Remembering this device](#remembering-this-device). A session that has no remembered key stays locked: one restored with `persistDevice: false`, or one from [loginWithToken](/api-reference/authentication#loginwithtoken). Unlock it with the password:
+A session restored at launch is unlocked from this device's Keychain, see [Remembering this device](#remembering-this-device). A session that has no remembered key stays locked: one restored with `persistDevice: false`, or one from [loginWithToken](/api-reference/authentication#loginwithtoken). Unlock it with the password (an OpenID user signs in again instead, see [OpenID users](#openid-users)):
 
 ```swift
 await skapi.getEncryptionStatus()
@@ -98,16 +98,22 @@ try await skapi.unlockEncryption(password: "password")
 
 While locked, private records read as `data: null` with `encrypted: {"status": "failed", "reason": "NO_SESSION_KEY"}`, and writing one throws `ENCRYPTION_LOCKED`. [lockEncryption](/api-reference/encryption#lockencryption) and [logout](/api-reference/authentication#logout) forget the keys. A lock keeps an encryption recovery code that was not collected yet, so the next `getConnectionInfo()` still returns it, once; a logout drops it.
 
+### OpenID users
+
+Encryption works for OpenID users with nothing extra to do. With encryption on, [openIdLogin](/api-reference/authentication#openidlogin) signs in with the password Skapi makes for the account, as it did before 2.8.0, and the SDK sets up and unlocks the keyring with that password, the same way as a password login. The first OpenID sign-in creates the keyring and the [encryption recovery code](#encryption-recovery-codes), so show the code to OpenID users too. See [Record encryption](/authentication/openid#record-encryption).
+
+The app never sees that password, so it cannot pass it to `unlockEncryption(password:)`. A session restored at launch opens from this device's Keychain, see [Remembering this device](#remembering-this-device). When there is no remembered key (for example with `persistDevice: false`), call `openIdLogin()` again to unlock a restored session of an OpenID user.
+
 ## Remembering this device
 
 skapi-js keeps the user's master key in the browser (IndexedDB) after a password unlock, so a returning visitor does not type the password again. skapi-swift does the same with the Keychain:
 
-- After a password unlock (login, `verifyMFA`, `unlockEncryption` or `unlockEncryptionWithRecoveryCode`), the master key is saved in the Keychain under a service of its own, **on this device only** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`): it is not backed up and does not sync to the user's other devices.
+- After a password unlock (login, `verifyMFA`, `openIdLogin`, `unlockEncryption` or `unlockEncryptionWithRecoveryCode`), the master key is saved in the Keychain under a service of its own, **on this device only** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`): it is not backed up and does not sync to the user's other devices.
 - When the app launches and restores the session, encryption is unlocked from that key, without the password. Calls that need it wait for the unlock to finish.
 - [logout](/api-reference/authentication#logout) removes it. So does `lockEncryption(forgetDevice: true)`; a plain `lockEncryption()` forgets the keys in memory only, and the next launch unlocks again.
-- If the key no longer opens the keyring (for example after the password changed on another device and the old wrap was removed), the session stays locked: unlock it with the password.
+- If the key no longer opens the keyring (for example after the password changed on another device and the old wrap was removed), the session stays locked: unlock it with the password (an OpenID user calls `openIdLogin()` again).
 
-`persistDevice: false` turns this off: a restored session then stays locked until `unlockEncryption(password:)`. `deviceKeyStorage:` keeps the key in your own [`SkapiStorage`](/introduction/getting-started#keeping-users-signed-in) instead of the Keychain.
+`persistDevice: false` turns this off: a restored session then stays locked until `unlockEncryption(password:)`, or, for an OpenID user, until `openIdLogin()` is called again. `deviceKeyStorage:` keeps the key in your own [`SkapiStorage`](/introduction/getting-started#keeping-users-signed-in) instead of the Keychain.
 
 Anyone who can read this app's Keychain items on an unlocked device can open the user's encrypted data, the same as anyone who can use their browser profile with skapi-js. For data that must need the password every time, set `persistDevice: false`.
 
@@ -128,9 +134,13 @@ With `withheld: .sentinel`, `data` is `{"__skapi_no_access__": true, "reason": .
 
 ## Changing a password
 
-[changePassword](/authentication/password) adds a wrap under the new password **before** the password changes. Encryption must be unlocked, or it throws `ENCRYPTION_LOCKED` and the password stays as it was.
+[changePassword](/authentication/password) adds a wrap under the new password **before** the password changes. Encryption must be unlocked, or it throws `ENCRYPTION_LOCKED` and the password stays as it was. Right after launch, `changePassword` first waits for the unlock from this device's Keychain to finish, so a session that is being unlocked is not taken for a locked one.
 
 A **reset** ([forgotPassword](/api-reference/authentication#forgotpassword) and [resetPassword](/api-reference/authentication#resetpassword)) proves the e-mail address, not the old password, so it cannot open the keyring. After a reset, the user's encrypted data opens only with their encryption recovery code.
+
+### Changes from two devices at once
+
+A password change (and the cleanup of the old password's wrap after it), an encryption recovery code used with `unlockEncryptionWithRecoveryCode`, and a new one from `regenerateEncryptionRecoveryCode()` each change the user's keyring. Each reads the latest keyring again right before it saves, keeps what another device added in the meantime, and applies only its own changes: the wraps it adds and the wraps it removes. A wrap another device just added, for example the new password's wrap from a `changePassword` there, stays, and a wrap this device removed is not written back. With one device, nothing is different.
 
 ## Encryption recovery codes
 
@@ -138,7 +148,7 @@ A **reset** ([forgotPassword](/api-reference/authentication#forgotpassword) and 
 
 There are two ways to get one, and both work only while the user still has access:
 
-1. **Shown once, at setup.** The first password login with encryption on creates the code. The next [getConnectionInfo](/api-reference/connection#getconnectioninfo) returns it in `"encryption_recovery"`, one time only:
+1. **Shown once, at setup.** The first login with encryption on, with a password or with [openIdLogin](#openid-users), creates the code. The next [getConnectionInfo](/api-reference/connection#getconnectioninfo) returns it in `"encryption_recovery"`, one time only:
 
 ```swift
 try await skapi.login(email: "user@example.com", password: "password")
@@ -159,6 +169,8 @@ try await skapi.login(email: "user@example.com", password: "new password")   // 
 let res = try await skapi.unlockEncryptionWithRecoveryCode("XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX", password: "new password")
 // {"status": "unlocked", "repaired": true, "encryptionRecoveryCode": "<a new code>"}
 ```
+
+`password` is checked first. Before anything is changed, the SDK asks the sign-in service whether it is the account's current password. When it is not, the call throws `INCORRECT_USERNAME_OR_PASSWORD` (`The password is not this account's current password.`) and nothing changes: the keyring, the saved encryption recovery code and the session stay as they were, so a typo cannot leave the data sealed under a password nobody knows. Too many tries in a row throw `REQUEST_EXCEED`. The check does not sign the user in again: the session, its stored tokens and your login listeners are left alone. A session that [openIdLogin](#openid-users) signed in is not checked this way, because the app never saw the account's password; there the call works as before.
 
 Using a code replaces it: save the new one. With `recovery: .none` no code is ever made.
 
@@ -193,7 +205,6 @@ Files uploaded to an encrypted private record are encrypted too. [getFile](/data
 
 - **Size.** Encryption adds about a third, so a single record holds about 1.5 MB of data instead of 2 MB; more throws `ENCRYPTED_DATA_TOO_LARGE`. An update over 256 KB once encrypted is stored as a file next to the record; [postRecords](/api-reference/database#postrecords) refuses such updates, save them with `postRecord`. A record holding more than one such file (left by older SDKs) is read from the newest, and the extra files are removed on its next update.
 - **Whole updates only.** `data` is one sealed value, so changing one field means read, change, write. Updating a record without `data` (only its index, tags, and so on) is fine.
-- **OpenID accounts cannot use encryption.** They sign in through the provider, without a password, so encryption would protect nothing against the provider. Their encryption stays locked (`OPENID_UNSUPPORTED`): they cannot save private records (`ENCRYPTION_LOCKED`), and encrypted records shared with them read as `null`.
 - **Reserved names.** `__skapi_enc__` in record data, `__skenc__` in a file field name, and the table `__skapi__keyring` (where each user's keyring lives).
 - **One project.** Encrypted records cannot be written to another project through `service`/`owner`; use a separate `Skapi` object.
 - **Server-side reads.** Nothing on the server can read encrypted data: no search on it, and the project owner sees `data` withheld.
