@@ -69,11 +69,11 @@ export const SDK_PLATFORMS = [
       { src: '/lang/java.svg', alt: 'Java logo' },
     ],
     details: 'One library for client applications: Android apps, Kotlin and Java desktop programs and command line tools.',
-    link: 'https://jvm.skapi.com',
-    host: 'jvm.skapi.com',
+    link: 'https://kotlin.skapi.com',
+    host: 'kotlin.skapi.com',
     use: 'Android apps, and Kotlin or Java desktop programs and command line tools',
     missing: 'No web push, WebRTC, HTML forms or admin methods.',
-    prompt: 'https://jvm.skapi.com/SKAPI.md',
+    prompt: 'https://kotlin.skapi.com/SKAPI.md',
   },
 ]
 
