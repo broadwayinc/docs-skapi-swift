@@ -38,7 +38,7 @@ A temporary account stays temporary. These methods throw `INVALID_REQUEST` with 
 - [`changePassword(currentPassword:newPassword:)`](/authentication/password)
 - [`verifyEmail()`](/authentication/email-verification) and [`lastVerifiedEmail()`](/authentication/email-verification#going-back-to-the-last-verified-e-mail)
 - [`disableAccount()`](/authentication/profile#disabling-an-account)
-- [`setupMFA()`, `enableMFA(code:)`, `disableMFA()` and `getMFAStatus()`](/authentication/mfa)
+- [`setupMFA()`, `enableMFA(code:password:)`, `disableMFA(code:password:)` and `getMFAStatus()`](/authentication/mfa)
 - [`subscribeNewsletter(_:)`, `unsubscribeNewsletter(group:)` and `getNewsletterSubscription()`](/users/newsletters)
 
 It has no e-mail or password, so it cannot reset a password or be recovered either.

@@ -36,7 +36,7 @@ Every method of skapi-swift 2.8.0. `Skapi` is an actor: each call is `try await`
 | [`openIdLogin(token:id:merge:template:)`](/api-reference/authentication#openidlogin) | signs in through an OpenID provider |
 | [`anonymousLogin()`](/api-reference/authentication#anonymouslogin) | a temporary account without e-mail or password |
 | [`verifyAnonymousSession()`](/api-reference/authentication#verifyanonymoussession) | checks a restored temporary account still exists |
-| [`setupMFA(issuer:accountName:)`](/api-reference/authentication#setupmfa) / [`enableMFA(code:)`](/api-reference/authentication#enablemfa) / [`disableMFA()`](/api-reference/authentication#disablemfa) / [`getMFAStatus()`](/api-reference/authentication#getmfastatus) | two-step login with an authenticator app |
+| [`setupMFA(issuer:accountName:)`](/api-reference/authentication#setupmfa) / [`enableMFA(code:password:)`](/api-reference/authentication#enablemfa) / [`disableMFA(code:password:)`](/api-reference/authentication#disablemfa) / [`getMFAStatus()`](/api-reference/authentication#getmfastatus) | two-step login with an authenticator app |
 
 ## [Database](/api-reference/database)
 

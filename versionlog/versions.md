@@ -1,10 +1,19 @@
 # Version History
 
-### Current version: 2.8.0
+### Current version: 2.9.0
 
 ```swift
-.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.8.0")
+.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.0")
 ```
+
+**2.9.0**
+
+Changes:
+
+- **[disableMFA](/api-reference/authentication#disablemfa) needs proof.** Turning two-step login off now takes a current code from the authenticator app or the account's password: `disableMFA(code: "123456")` or `disableMFA(password: password)`, so a phone left signed in cannot switch the second step off. A wrong code throws `INVALID_CODE`, a wrong password `INCORRECT_USERNAME_OR_PASSWORD`, and two-step login stays on. The password is checked without touching the current session. In a session signed in with `openIdLogin()` the user gives a code (a password is refused). An account with two-step login off already returns `SUCCESS: MFA has been disabled.` without a check. **Breaking:** `disableMFA()` with neither throws `INVALID_PARAMETER`; add the user's code or password to the call. The same holds in skapi-js and the Python and Kotlin/Java SDKs of this version. See [Checking and turning it off](/authentication/mfa#checking-and-turning-it-off).
+- **[enableMFA](/api-reference/authentication#enablemfa) can sign out other devices.** Pass the account's `password` with the code, `enableMFA(code: "123456", password: password)`, and the account is signed out on every other device while this one stays signed in, so a phone or computer signed in before two-step login was on cannot carry on without the code. A wrong password throws `INCORRECT_USERNAME_OR_PASSWORD` and nothing changes. Without `password` it works as before. The same holds in skapi-js and the Python and Kotlin/Java SDKs of this version. See [Signing out other devices](/authentication/mfa#signing-out-other-devices).
+- **Docs: two-step login and OpenID accounts.** Every case of an OpenID account with an authenticator app is now on one page: when `openIdLogin()` asks for the code, when it refuses and the user signs in with the password, and what record encryption, merging and turning it off change. See [Two-step login and OpenID accounts](/authentication/mfa#two-step-login-and-openid-accounts).
+- `skapiVersion` reads `"2.9.0"`.
 
 **2.8.0**
 
