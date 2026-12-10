@@ -21,13 +21,10 @@ features:
   - title: Native Swift
     icon: '<span class="feature-logos"><span><img src="/lang/swift.svg" alt="Swift logo" width="28" height="28"></span></span>'
     details: One Swift package with async/await calls and no third-party dependencies. Sessions are kept in the Keychain, and the same project works with your web app.
-    link: https://github.com/broadwayinc/skapi-swift
   - title: Build with your AI Agents
     icon: 🤖
     details: Let your AI agent build your backend with Skapi. Spend less time on infrastructure and more time building your application.
-    link: https://mcp.skapi.com/
   - title: High Performance. Lower Costs.
     icon: ⚡
     details: A fully serverless architecture that scales with your application while keeping operating costs low.
-    link: https://www.skapi.com
 ---
