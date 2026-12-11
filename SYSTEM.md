@@ -61,6 +61,20 @@ A secret, such as a third-party API key, must never appear in the app's code: wh
 4. If the key has **Destinations** configured, it can be sent only to those URLs. Tell the user which destination URL the app calls so they can allow it.
 5. If the integration must receive webhooks or run actions triggered from outside the app, a Ticket must be registered for it. See [Tickets](/tickets/tickets.md).
 
+### Server-Side Jobs (Tickets)
+
+A Ticket is a small job that runs on Skapi's servers when its endpoint is called, or by itself on an event. Use one whenever the work must not be done, or decided, inside the app. The project owner registers the ticket, and the app only calls it. See [Tickets](/tickets/tickets.md) for calling one, and [Conditions](https://docs.skapi.com/md/tickets/conditions.md), [Actions](https://docs.skapi.com/md/tickets/actions.md) and [Examples](https://docs.skapi.com/md/tickets/examples.md) for what a ticket can do.
+
+Build these with a Ticket, not with app code:
+
+- **Custom e-mail to a user**: a ticket with a Send e-mail action, sent to `${user[email]}`, or to a user named with `user_id`, which goes to that user's own verified address. Never let the app choose the address.
+- **Scheduled or repeating work**: a ticket that answers first, waits, does the work, and calls its own link for the next round.
+- **Payments**: the price is written in the ticket, never sent from the app. The ticket asks the payment provider for a checkout page and answers its URL.
+- **Webhooks** from another service: a ticket with a `signature` condition is the endpoint that service calls.
+- **Reacting to a new record or a new user**: a ticket with an `event` in its condition (`record_created` on a table, or `user_created`) runs by itself a moment later. The app does not call it, and it has no endpoint.
+
+Ask the user for the ticket ID and what the ticket expects in `data`, then call it signed in: `try await skapi.consumeTicket(ticketId: "<ticket id>", method: "POST", data: data, auth: true)`. Never put a ticket's POST or GET link in the app.
+
 ### OpenID Login (Google, Facebook, GitHub ...)
 
 1. Tell the user to configure OAuth on the provider side and to register an OpenID logger in Skapi, and ask for the logger ID.

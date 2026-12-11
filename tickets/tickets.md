@@ -80,6 +80,7 @@ This is the same whether the ticket answered 400 or, with **Always answer 200** 
 |---|---|---|
 | `INVALID_SERVICE`, `SERVICE_DISABLED` | ticket | the project is not found or is switched off |
 | `TICKET_NOT_FOUND`, `TICKET_DISABLED`, `TICKET_EXPIRED`, `TICKET_EXHAUSTED` | ticket | no such ticket, switched off, past its time to live, or no count left |
+| `EVENT_ONLY` | ticket | the ticket runs on an event (a new record or a new user), not on a call |
 | `USER_LIMIT_REACHED` | ticket | the per-user limit is used up |
 | `ISSUER_CANNOT_CONSUME` | ticket | the caller is the ticket's issuer |
 | `AUTH_REQUIRED` | any | the ticket needs a user and the call has none (`auth: true` is missing), or the token is from another project |
