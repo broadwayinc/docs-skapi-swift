@@ -71,7 +71,7 @@ Build these with a Ticket, not with app code:
 - **Scheduled or repeating work**: a ticket that answers first, waits, does the work, and calls its own link for the next round.
 - **Payments**: the price is written in the ticket, never sent from the app. The ticket asks the payment provider for a checkout page and answers its URL.
 - **Webhooks** from another service: a ticket with a `signature` condition is the endpoint that service calls.
-- **Reacting to a new record or a new user**: a ticket with an `event` in its condition (`record_created` on a table, or `user_created`) runs by itself a moment later. The app does not call it, and it has no endpoint.
+- **Reacting to a new record, a new user or an e-mail**: a ticket with an `event` in its condition (`record_created` on a table, `user_created`, or `email_received` for each e-mail sent to the project's email alias) runs by itself a moment later. The app does not call it, and it has no endpoint.
 
 Ask the user for the ticket ID and what the ticket expects in `data`, then call it signed in: `try await skapi.consumeTicket(ticketId: "<ticket id>", method: "POST", data: data, auth: true)`. Never put a ticket's POST or GET link in the app.
 
