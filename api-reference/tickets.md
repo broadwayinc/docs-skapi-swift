@@ -8,7 +8,7 @@ Every method throws [`SkapiError`](/introduction/errors) with a `code` and a `me
 func consumeTicket(ticketId: String, method: String = "POST", data: JSON? = nil, auth: Bool = false) async throws -> JSON
 ```
 
-Calls a ticket of the project, at `https://<first 4 characters of the Project ID>.skapi.dev/`.
+Calls a ticket of the project, at `https://<first 4 characters of the Service ID>.skapi.dev/`. The SDK reads the Service ID out of the Project ID; the two are different values.
 
 | argument | |
 |---|---|

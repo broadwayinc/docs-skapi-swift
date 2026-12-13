@@ -26,9 +26,11 @@ The route depends on `method` and `auth`:
 
 | call | route | consumer |
 |---|---|---|
-| `method: "GET"` | `GET /tg/<project id>/<ticket_id>` | IP address and User-Agent |
-| `method: "POST"` (default) | `POST /tp/<project id>/<ticket_id>` | IP address and User-Agent |
-| `auth: true` | `POST /tpa/<project id>/<ticket_id>`, with the user's token | the signed-in user |
+| `method: "GET"` | `GET /tg/<service_id>/<ticket_id>` | IP address and User-Agent |
+| `method: "POST"` (default) | `POST /tp/<service_id>/<ticket_id>` | IP address and User-Agent |
+| `auth: true` | `POST /tpa/<service_id>/<ticket_id>`, with the user's token | the signed-in user |
+
+`<service_id>` is the project's Service ID, which the SDK reads out of the Project ID you gave it. The two are different values: a URL built with the Project ID fails (with it in the path, the answer is `INVALID_SERVICE`, `Invalid project ID.`). The dashboard shows a ticket's URLs in its **Endpoints** section.
 
 A GET sends `data` as the query string (values that are not strings go in as compact JSON); a POST sends it as the JSON body. `auth: true` is POST only, and it is the only call that carries a user: a ticket's per-user limit, its user conditions and its record access condition see only this.
 
