@@ -58,7 +58,7 @@ let answer = try await skapi.forwardRequest([
 ])
 ```
 
-The value is filled in on the server, so it never reaches your app. A locked secret needs a signed-in user whose access group reaches the secret's, and a secret limited to some destinations refuses other URLs. When `"$CLIENT_SECRET"` appears nowhere, skapi-swift leaves `secretName` out and sends the request as written.
+The value is filled in on the server, so it never reaches your app. A secret's **Access** is its access group: at `0` anyone can use it, signed out too, and at any higher group only a signed-in user whose access group reaches the secret's. A secret limited to some destinations refuses other URLs. A secret only your tickets use should be at `99` (Tickets and admins only): a ticket uses any secret whatever its group, and at a lower group a signed-in user could send it to its destinations with `forwardRequest` and read the answer. When `"$CLIENT_SECRET"` appears nowhere, skapi-swift leaves `secretName` out and sends the request as written.
 
 :::warning A secret with no destinations can be exposed
 A secret with no allowed destinations set can be sent to any URL, so anyone who can call `forwardRequest` with it can send it to an address that records the value. On skapi.com, the Secret Keys page marks such a secret with a warning icon before its name. Set its destinations there to limit where it can be sent.

@@ -55,7 +55,7 @@ Secret Keys, Tickets and OpenID loggers are registered by the project owner in t
 
 A secret, such as a third-party API key, must never appear in the app's code: whatever ships to users can be read by them. See [Forwarding Requests](/api-bridge/forward-request.md#client-secrets).
 
-1. Ask for the Secret Key name and whether the key is **Locked**. A locked key can be used only by a logged-in user, so the feature requires login. An unlocked key can be used by anyone, including signed-out users.
+1. Ask for the Secret Key name and its **Access**, the key's access group. `0` lets anyone use it, including signed-out users. `1` needs a logged-in user, so the feature requires login; a higher number needs a logged-in user of that access group or higher. A key only a Ticket uses should be `99` (Tickets and admins only), since a Ticket uses any key whatever its group.
 2. Call `skapi.forwardRequest(_:)` with an options object holding `url`, `method`, `headers`, `data` or `params` as needed, and `secretName` set to the key name.
 3. Put `"$CLIENT_SECRET"` where the secret belongs: in `url`, or in any string value of `headers`, `data` or `params`, at any depth. Skapi replaces it with the real value on the server, so the secret never reaches the app. Nothing is filled in inside a multipart body. When `"$CLIENT_SECRET"` appears nowhere, skapi-swift leaves `secretName` out and sends the request as written.
 4. If the key has **Destinations** configured, it can be sent only to those URLs. Tell the user which destination URL the app calls so they can allow it.
