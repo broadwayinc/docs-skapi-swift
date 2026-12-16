@@ -56,7 +56,7 @@ Every other key is ignored, and `record_id` wins when both are given. A missing 
 let result = try await skapi.getRecords(["table": ["name": "posts", "access_group": "authorized"]])
 ```
 
-Access groups other than `"public"` need a signed-in user. See [Tables and Access Groups](/database/introduction).
+`"public"` records are for everyone, signed in or not. Every other access group needs a signed-in user. See [Reading while signed out](/database/introduction#reading-while-signed-out).
 
 ## By index
 
