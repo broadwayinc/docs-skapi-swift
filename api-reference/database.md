@@ -132,7 +132,6 @@ Returns `{"list": [record, ...], "startKey", "endOfList", "startKeyHistory"}`. S
 
 | code | message |
 |---|---|
-| `REQUIRE_LOGIN` | `This project requires users to sign in before reading its database, so "getRecords" is not available to a signed-out visitor.` |
 | `INVALID_PARAMETER` | `"table.access_group" is required: a table is always { name, access_group }. To read what references a record in every table, send "reference" without "table".` |
 | `INVALID_PARAMETER` | `Key "table" is required.` |
 | `INVALID_PARAMETER` | `"record_id" should be type: <string>.` / `"record_id" should only contain alphanumeric characters.` / `"unique_id" should be type: <string>.` |

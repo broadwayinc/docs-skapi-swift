@@ -140,7 +140,7 @@ Unique IDs that start with `src::` are reserved for records that describe files 
 
 ## Table, tag and index information
 
-These listings answer anyone who knows the Project ID, signed in or not, and the Require Login setting does not apply. Tag, index and unique ID listings are **not** filtered by access group, so do not put anything secret in a table name, tag, index name or unique ID. Each takes the [paging options](/database/fetch#paging) as `fetchOptions:`.
+These listings answer anyone who knows the Project ID, signed in or not. Tag, index and unique ID listings are **not** filtered by access group, so do not put anything secret in a table name, tag, index name or unique ID. Each takes the [paging options](/database/fetch#paging) as `fetchOptions:`.
 
 ### getTables
 

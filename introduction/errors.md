@@ -36,7 +36,6 @@ The codes are the same ones skapi-js and skapi-py use, so a check written for on
 | `INVALID_CODE` | Wrong authenticator code. Try the next one. |
 | `SIGNUP_CONFIRMATION_NEEDED` | The user has not confirmed their signup yet. |
 | `USER_IS_DISABLED` | The account is disabled. See [User Profile](/authentication/profile). |
-| `REQUIRE_LOGIN` | Nobody is signed in and the project's Require Login setting is on. See [Reading while signed out](/database/introduction#reading-while-signed-out). |
 | `REQUEST_EXCEED` | Too many attempts. Wait and try again. |
 | `TOO_MANY_REQUESTS` | The server kept answering "too many requests" after 6 automatic retries, or a file upload was refused as too many requests (`Too many requests`). |
 | `RATE_LIMITED` | The server answered "too many requests" without saying how long to wait (`Too many requests`). Try again later. |

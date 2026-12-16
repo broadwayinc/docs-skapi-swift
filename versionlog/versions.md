@@ -1,10 +1,25 @@
 # Version History
 
-### Current version: 2.9.0
+### Current version: 2.9.5
 
 ```swift
-.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.0")
+.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.5")
 ```
+
+**2.9.5**
+
+The version number now follows skapi-js: 2.9.1 to 2.9.4 were not released for this SDK, and everything in them that concerns it is here.
+
+Fix:
+
+- **Public records are readable by everyone, as the docs say.** [getRecords](/api-reference/database#getrecords) threw `REQUIRE_LOGIN` for a caller who was not signed in unless the project had turned Require Login off, and a project that never set it counted as on. The SDK no longer looks at the setting. Records in any other access group are protected by the server as before. See [Reading while signed out](/database/introduction#reading-while-signed-out).
+- `skapiVersion` reads `"2.9.5"`.
+
+New for tickets. These run on the server, so your app uses them through `consumeTicket()` with any version of the SDK:
+
+- A ticket can read records, send a push notification, convert a value (base64, JSON text) and calculate with numbers. See [Actions](https://docs.skapi.com/tickets/actions.html).
+- A ticket can run by itself when a record is created, when a user signs up, or when an e-mail arrives at the project's email alias. Such a ticket answers a call with `EVENT_ONLY`. See [Event](https://docs.skapi.com/tickets/conditions.html#event).
+- `${ticket[now]}` is the time at which an action runs.
 
 **2.9.0**
 
