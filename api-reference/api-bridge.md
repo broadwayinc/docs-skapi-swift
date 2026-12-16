@@ -29,7 +29,7 @@ Calls another API from Skapi's server.
 | `params` | object | The query string. |
 | `secretName` | string | A client secret of the project. Its value replaces `"$CLIENT_SECRET"` in `url` and in every string of `headers`, `data` and `params`. Left out when `"$CLIENT_SECRET"` appears nowhere. |
 | `skapiHeaders` | bool or `["user"?: Bool, "service"?: Bool]` | Sends `x-skapi-user` (the signed-in user's ID) and `x-skapi-service`. |
-| `queue` | string | Queue the request on the server. No colons. |
+| `queue` | string | Queue the request on the server. No colons. The name is shared by every user of the project; put the user's id in it for a queue per user. |
 | `cref` | string | Your own reference for this request, 1 to 64 letters, digits, `_` or `-`. Stored on it and handed back by the reply, [forwardRequestHistory](#forwardrequesthistory), [forwardRequestStatus](#forwardrequeststatus) and [forwardRequestRead](#forwardrequestread), so a send whose reply was lost can be found instead of sent again. Make a new one per request. |
 | `notify` | bool | Status push for a queued request: each status change arrives over the realtime connection, and the poll then reads the request only when one names it (plus a heartbeat every minute) instead of at every interval. Needs a signed-in user and a queue. Purely an accelerator: with no connection, no frames, or a server that does not support it, the poll runs at its normal interval. See [onRequestStatus](#onrequeststatus). |
 | `poll` | number or bool | Milliseconds between checks, 1000 or more (`true` = 1000; `0` does not poll); a shorter one is refused with `INVALID_PARAMETER`. Waits for the answer; makes a queue name when none is given. |

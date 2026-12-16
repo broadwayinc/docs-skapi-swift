@@ -143,6 +143,8 @@ The envelope:
 
 `poll` (milliseconds between checks, 1000 or more; `true` for 1000) does the waiting for you. A queue name is made up when you give none.
 
+A queue name is shared by **every user of the project**: the server keys a queue by the project and the name, and runs the requests of one queue one at a time, in the order they came in. So a fixed name such as `"images"` puts every user's requests in one line, and a user's request waits for the other users' requests ahead of it. For a line per user, put the user's id in the name (the user's id followed by `-images`). Keep a fixed name only when the requests of all users really must not overlap, such as for a destination that takes one call at a time. With `poll` and no `queue`, each request gets a queue of its own, so requests run side by side.
+
 ```swift
 let result = try await skapi.forwardRequest([
     "url": "https://api.example.com/v1/slow-report",
