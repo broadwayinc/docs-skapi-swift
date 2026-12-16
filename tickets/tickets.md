@@ -84,7 +84,7 @@ This is the same whether the ticket answered 400 or, with **Always answer 200** 
 | `TICKET_NOT_FOUND`, `TICKET_DISABLED`, `TICKET_EXPIRED`, `TICKET_EXHAUSTED` | ticket | no such ticket, switched off, past its time to live, or no count left |
 | `EVENT_ONLY` | ticket | the ticket runs on an event (a new record, a new user or an e-mail), not on a call |
 | `USER_LIMIT_REACHED` | ticket | the per-user limit is used up |
-| `ISSUER_CANNOT_CONSUME` | ticket | the caller is the ticket's issuer |
+| `ISSUER_CANNOT_CONSUME` | ticket | the caller is signed in as the project owner, who registered the ticket. A project user never gets this error |
 | `AUTH_REQUIRED` | any | the ticket needs a user and the call has none (`auth: true` is missing), or the token is from another project |
 | `METHOD_NOT_ALLOWED`, `CONDITION_FAILED` | condition | the request does not match the ticket's condition |
 | `PATH_NOT_FOUND`, `PLACEHOLDER_MISSING` | action | an action read a value the request does not carry |
