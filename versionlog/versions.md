@@ -1,10 +1,23 @@
 # Version History
 
-### Current version: 2.9.5
+### Current version: 2.9.6
 
 ```swift
-.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.5")
+.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.6")
 ```
+
+**2.9.6**
+
+Changed:
+
+- **Status push is on by default.** A queued request of a signed-in user (one with a `queue`, or with `poll` or `stream`, which make one) is now sent with `"notify": true` unless you pass `notify` yourself, so its poll reads the request when its status changes, plus once a minute, instead of at every interval. While such a poll runs, the SDK opens a realtime connection if your app has none, and closes it 10 minutes after nothing uses it. `"notify": false` keeps it off. With no user signed in nothing is sent, and when the reply does not say `"notify": true` the poll runs at its interval as before. See [Status push](/api-bridge/forward-request#status-push).
+- `skapiVersion` reads `"2.9.6"`.
+
+New for tickets. These run on the server, so your app uses them through `consumeTicket()` with any version of the SDK:
+
+- A `request` can wait up to 300 seconds for a slow API, can read a form-encoded webhook body, and `calculate` can count the items of a list. See [Actions](https://docs.skapi.com/tickets/actions.html).
+- `send_email` can set the Reply-To, no longer trims its address, and marks every e-mail as sent by a program. See [send_email](https://docs.skapi.com/tickets/actions.html#mail-send-an-e-mail).
+- An e-mail run reads the sender checks (`spf`, `dkim`, `dmarc`, `envelope_from`). See [An e-mail to your project](https://docs.skapi.com/tickets/conditions.html#an-e-mail-to-your-project).
 
 **2.9.5**
 

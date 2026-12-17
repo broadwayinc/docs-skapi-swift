@@ -31,7 +31,7 @@ Calls another API from Skapi's server.
 | `skapiHeaders` | bool or `["user"?: Bool, "service"?: Bool]` | Sends `x-skapi-user` (the signed-in user's ID) and `x-skapi-service`. |
 | `queue` | string | Queue the request on the server. No colons. The name is shared by every user of the project; put the user's id in it for a queue per user. |
 | `cref` | string | Your own reference for this request, 1 to 64 letters, digits, `_` or `-`. Stored on it and handed back by the reply, [forwardRequestHistory](#forwardrequesthistory), [forwardRequestStatus](#forwardrequeststatus) and [forwardRequestRead](#forwardrequestread), so a send whose reply was lost can be found instead of sent again. Make a new one per request. |
-| `notify` | bool | Status push for a queued request: each status change arrives over the realtime connection, and the poll then reads the request only when one names it (plus a heartbeat every minute) instead of at every interval. Needs a signed-in user and a queue. Purely an accelerator: with no connection, no frames, or a server that does not support it, the poll runs at its normal interval. See [onRequestStatus](#onrequeststatus). |
+| `notify` | bool | Status push for a queued request, on by default for a signed-in user since 2.9.6 (`false` turns it off): each status change arrives over the realtime connection, and the poll then reads the request only when one names it (plus a heartbeat every minute) instead of at every interval. Needs a signed-in user and a queue. Purely an accelerator: with no connection, no frames, or a server that does not support it, the poll runs at its normal interval. See [onRequestStatus](#onrequeststatus). |
 | `poll` | number or bool | Milliseconds between checks, 1000 or more (`true` = 1000; `0` does not poll); a shorter one is refused with `INVALID_PARAMETER`. Waits for the answer; makes a queue name when none is given. |
 | `stream` | bool | Relay the answer as it arrives. Queued and polled like `poll`. |
 | `expires` | number | Seconds the request stays in the history after it settles. |
@@ -347,7 +347,7 @@ nonisolated func onRequestStatus(_ callback: @escaping @Sendable (RequestStatusE
 nonisolated func isRequestStatusLive() -> Bool
 ```
 
-Listens to status changes of this user's requests sent with `notify: true`, including ones this app holds no poll for (a pass the server queued as the continuation of one, or a request sent from another device of the same user). Returns a function that removes the listener. Not awaited.
+Listens to status changes of this user's requests sent with `notify` (on by default for queued requests since 2.9.6), including ones this app holds no poll for (a pass the server queued as the continuation of one, or a request sent from another device of the same user). Returns a function that removes the listener. Not awaited.
 
 The realtime connection is kept open while a listener is registered: one is opened when the app has none and a user is signed in, and closed again 10 minutes after the last listener and `notify` poll let go, unless the app joined a group on it or took it over with [connectRealtime](/api-reference/realtime#connectrealtime). These frames never reach the app's own realtime callback.
 

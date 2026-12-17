@@ -209,14 +209,15 @@ for item in status["list"]?.array ?? [] where item["status"]?.string == "resolve
 
 ## Status push
 
-`"notify": true` on a queued request asks the server to tell this user's realtime connections each time the request changes status. A poll of it then reads the request only when a status change names it, plus once a minute, instead of at every interval: fewer reads, and an answer that shows up as soon as it settles. It needs a signed-in user and a queue. It is only an accelerator: with no connection, no frames or an older server, the poll runs at its normal interval.
+`notify` on a queued request asks the server to tell this user's realtime connections each time the request changes status. A poll of it then reads the request only when a status change names it, plus once a minute, instead of at every interval: fewer reads, and an answer that shows up as soon as it settles. It needs a signed-in user and a queue. It is only an accelerator: with no connection, no frames or an older server, the poll runs at its normal interval.
+
+Since 2.9.6 `notify` is **on by default**: when a user is signed in and the request is queued (you named a `queue`, or passed `poll` or `stream`, which make one), the SDK sends `"notify": true` unless you pass `notify` yourself. Pass `"notify": false` to turn it off: the poll then reads at every interval and the SDK opens no realtime connection for it.
 
 ```swift
 let result = try await skapi.forwardRequest([
     "url": "https://api.example.com/v1/slow-report",
     "queue": "reports",
-    "poll": 2000,
-    "notify": true,
+    "poll": 2000, // notify is on by default for a signed-in user
 ])
 ```
 

@@ -20,7 +20,7 @@ With a `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.5"),
+    .package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.6"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "Skapi", package: "skapi-swift")]),
