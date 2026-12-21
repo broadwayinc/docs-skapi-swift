@@ -1,10 +1,18 @@
 # Version History
 
-### Current version: 2.9.6
+### Current version: 2.9.7
 
 ```swift
-.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.6")
+.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.7")
 ```
+
+**2.9.7**
+
+Fix:
+
+- **A finished request settles its poll sooner.** When a status message said that a request was over but the read right after it still found it running, the poll went back to its once-a-minute read, so the result could be up to a minute late. It now reads at your interval until it has the result. See [Status push](/api-bridge/forward-request#status-push).
+- **The last piece of a streamed answer is waited for.** A poll with `onStream` that reads right when the stream ends checks that it has every piece, and reads up to two more times when one is still missing.
+- `skapiVersion` reads `"2.9.7"`.
 
 **2.9.6**
 
