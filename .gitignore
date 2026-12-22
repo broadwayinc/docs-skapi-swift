@@ -1,7 +1,7 @@
 # Dependencies
 node_modules/
 package-lock.json
-
+.claude/
 # VitePress build output and cache (deploy.py rebuilds before uploading)
 .vitepress/dist/
 .vitepress/cache/
