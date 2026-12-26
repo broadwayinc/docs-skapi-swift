@@ -1,10 +1,17 @@
 # Version History
 
-### Current version: 2.9.8
+### Current version: 2.9.9
 
 ```swift
-.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.8")
+.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.9")
 ```
+
+**2.9.9**
+
+Fix:
+
+- **A list that is started over while a page is still loading is whole.** When the same query was read from its first page again (`fetchMore` off) before the answer to an earlier `fetchMore` call had arrived, that late answer moved the new list's place: pages were skipped, or the same page came back on every call and the list never ended. A late answer now stays with the list it was asked for.
+- `skapiVersion` reads `"2.9.9"`.
 
 **2.9.8**
 

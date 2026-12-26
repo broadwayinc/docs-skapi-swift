@@ -117,6 +117,8 @@ try await skapi.getRecords([
 | `ascending` | `true` (the server's default) or `false` for the reverse order. |
 | `startKey` | Start from this key, taken from an earlier result. `"start"` starts over. |
 
+Two parts of an app that page through the same query at the same time with `fetchMore` move each other's place, and each gets only some of the pages. Give each its own place instead: leave `fetchMore` off and pass the `startKey` of the page before, until `endOfList`.
+
 ```swift
 let query: JSON = ["table": ["name": "posts", "access_group": "public"]]
 
