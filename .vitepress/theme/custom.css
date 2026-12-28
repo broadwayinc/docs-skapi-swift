@@ -44,3 +44,44 @@
   width: 28px;
   height: 28px;
 }
+
+/**
+ * Top bar: from 768px VitePress shows the whole menu in the bar, and four links with a
+ * search box do not fit there on a tablet: the page scrolled sideways and the "..." button
+ * at the end was cut off. The same happens again from 960px on the pages with a sidebar,
+ * which takes 272px of the bar. In those two ranges the links sit closer together, and the
+ * search box of a tablet goes without its "Ctrl K" hint (the shortcut itself still works).
+ */
+@media (min-width: 768px) and (max-width: 899px) {
+  .VPNavBar .wrapper {
+    padding: 0 24px;
+  }
+
+  .VPNavBar .VPNavBarSearch {
+    padding-left: 12px;
+  }
+
+  .VPNavBar .VPNavBarSearch .DocSearch-Button-Keys {
+    display: none;
+  }
+
+  .VPNavBar .VPNavBarSearch .DocSearch-Button-Placeholder {
+    padding-right: 4px;
+  }
+
+  .VPNavBar .VPNavBarMenuLink {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1055px) {
+  .VPNavBar.has-sidebar .VPNavBarSearch {
+    padding-left: 24px;
+  }
+
+  .VPNavBar.has-sidebar .VPNavBarMenuLink {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
