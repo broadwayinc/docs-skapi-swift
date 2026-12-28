@@ -3,16 +3,13 @@ layout: home
 
 hero:
   name: "Skapi"
-  text: "Instant Serverless Backend\nfor iOS and macOS"
-  tagline: "Everything your app needs from a backend, without managing servers or infrastructure."
+  text: "Serverless Backend\nfor iOS and macOS"
+  tagline: "Everything your app needs from a backend, at a lower cost and ready to scale. Start free, manage no servers, and let Skapi grow with your traffic."
 
   actions:
     - theme: brand
       text: Read Docs
       link: /introduction/getting-started
-    - theme: alt
-      text: skapi.com
-      link: https://www.skapi.com
   image:
     src: /skapi-icon-cut-low.png
     alt: Skapi logo
@@ -23,8 +20,8 @@ features:
     details: One Swift package with async/await calls and no third-party dependencies. Sessions are kept in the Keychain, and the same project works with your web app.
   - title: Build with your AI Agents
     icon: 🤖
-    details: Let your AI agent build your backend with Skapi. Spend less time on infrastructure and more time building your application.
+    details: Let your AI agent build your backend with Skapi. You spend less time on infrastructure and more on your application.
   - title: High Performance. Lower Costs.
     icon: ⚡
-    details: A fully serverless architecture that scales with your application while keeping operating costs low.
+    details: A fully serverless architecture that scales with your application and keeps running costs low.
 ---
