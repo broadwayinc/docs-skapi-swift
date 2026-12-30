@@ -19,8 +19,8 @@ try await skapi.postRecord(
 | | Rules |
 |---|---|
 | `name` | 1 to 256 characters, no control characters, cannot start with `$`. `/ ! * # %` count as 3 each. |
-| `value`, string | 0 to 256 characters, no control characters. |
-| `value`, number | From -4503599627370496 to 4503599627370496 (plus or minus 2<sup>52</sup>). Decimals and negatives are fine. |
+| `value`, string | 1 to 256 characters, no control characters. An empty string is refused. |
+| `value`, number | From -4503599627370496 to 4503599627370496 (plus or minus 2<sup>52</sup>), both included; a number beyond is refused with `INVALID_PARAMETER`. Decimals and negatives are fine, with about 15 to 17 significant digits in total: near the limits only `.5` is left. For a longer number, such as an ID, use a string. |
 | `value`, bool | `true` or `false`. |
 
 A query only matches values of the same type: `"2"` and `2` are different values.
