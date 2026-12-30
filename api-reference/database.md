@@ -200,7 +200,7 @@ No sign-in needed. Lists tags. See [getTags](/database/index-tags#gettags).
 |---|---|
 | `table` | Left out: every table. |
 | `tag` | A tag. |
-| `condition` | As in [getTables](#gettables). Left out: exact when both `table` and `tag` are given, otherwise starts with. |
+| `condition` | As in [getTables](#gettables). Left out: exact when `tag` is given; with `table` alone, every tag in it. |
 
 With no query at all: every tag in the project, most used first. Each item: `{"table", "tag", "number_of_records"}`.
 

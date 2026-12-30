@@ -161,6 +161,7 @@ try await skapi.getTags(["table": "albums"])                                 // 
 try await skapi.getTags(["tag": "jazz"])                                     // "jazz" in every table
 try await skapi.getTags(["table": "albums", "tag": "jazz"])                  // exactly "jazz" in "albums"
 try await skapi.getTags(["table": "albums", "tag": "ja", "condition": ">="]) // starting with "ja"
+try await skapi.getTags(["tag": "ja", "condition": ">="])                    // starting with "ja", in every table
 ```
 
 Each item: `table`, `tag`, `number_of_records`.
