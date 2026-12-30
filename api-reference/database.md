@@ -213,10 +213,10 @@ With no query at all: every tag in the project, most used first. Each item: `{"t
 ## getIndexes
 
 ```swift
-func getIndexes(_ query: JSON, fetchOptions: FetchOptions? = nil) async throws -> JSON
+func getIndexes(_ query: JSON? = nil, fetchOptions: FetchOptions? = nil) async throws -> JSON
 ```
 
-No sign-in needed. Lists the indexes of a table. See [getIndexes](/database/index-tags#getindexes).
+No sign-in needed. Lists the indexes of a table, or of every table without `table`. See [getIndexes](/database/index-tags#getindexes).
 
 | query key | |
 |---|---|

@@ -168,10 +168,12 @@ Each item: `table`, `tag`, `number_of_records`.
 
 ### getIndexes
 
-`table` is required.
+Without `table` the indexes of every table are searched. An index of the same name in two tables is two items, each with its own `table` and numbers.
 
 ```swift
-try await skapi.getIndexes(["table": "albums"])                    // every index
+try await skapi.getIndexes()                                       // every index of every table
+try await skapi.getIndexes(["index": "year"])                      // "year" of each table that has it
+try await skapi.getIndexes(["table": "albums"])                    // every index of "albums"
 try await skapi.getIndexes(["table": "albums", "index": "year"])   // exactly "year"
 try await skapi.getIndexes(["table": "albums", "index": "Band."])  // the children of "Band."
 ```

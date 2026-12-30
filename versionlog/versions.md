@@ -1,10 +1,26 @@
 # Version History
 
-### Current version: 2.9.9
+### Current version: 2.9.11
 
 ```swift
-.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.9")
+.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.11")
 ```
+
+**2.9.11**
+
+- **`getIndexes` works without a `table`.** It then lists the indexes of every table, and `index` and `order` search all of them: `getIndexes(["index": "price"])` gives the index `price` of each table that has one, `getIndexes(["index": "price."])` what is nested under it. An index of the same name in two tables is two entries, each with its own `table` and numbers. See [Tags and indexes](/database/index-tags).
+- **`getTags` and `getIndexes` give the numbers of each access group.** A tag has `number_of_records_in_access_group_*`, like a table in `getTables`. An index has `access_groups` with all its numbers for each group.
+- `skapiVersion` reads `"2.9.11"`.
+
+Backend (ships with the API, not the SDK):
+
+- **`getTags` and `getIndexes` list and count only the records the caller may read**: the access groups the caller may read and the private records that are the caller's own or shared with them. The project owner still gets every record.
+- **`getTags` with a `tag` and the condition `>=` and no `table` is a 'starts with' search** in every table. It returned the exact tag only.
+- **A private listing can be searched.** `getRecords` on a table's `private` group finds the user's own private records and those shared with them by `tag`, by `index` and by both. For anyone but the project owner and admins these searches returned an empty list.
+- **`>` and `<` on an index leave out the value itself, and nothing else**, in `getRecords` and `deleteRecords`. With a whole number they skipped decimals next to it (`> 5` missed `5.5`), and with a decimal number or text they found the value itself.
+- **Counts stay exact.** The counts of tables, tags, indexes and references no longer change when the server handles the same change twice or in another order.
+- **A record can have as many tags as fit into it.** All data and tags of a record together can take 400 KB.
+- **A record moved to another table no longer leaves its tags counted in the old one.**
 
 **2.9.9**
 
