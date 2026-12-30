@@ -233,7 +233,7 @@ Group `0` and named groups open to anyone can be read signed out. Groups `1` to 
 
 `fetchOptions`: `limit` (default 50), `fetchMore`, `ascending`, `startKey`.
 
-**Newsletter** keys: `message_id`, `timestamp`, `subject`, `url` (the newsletter to read), `group`, and `complaint`, `read`, `bounced`, `delivered`, `dry` (filled in for the project owner only; `0`, `""` or `false` for users).
+**Newsletter** keys: `message_id`, `timestamp`, `subject`, `url` (the newsletter to read; it works for 1 hour when the newsletter needs a sign-in), `group`, and `complaint`, `read`, `bounced`, `delivered`, `dry` (filled in for the project owner only; `0`, `""` or `false` for users).
 
 ### Errors
 
