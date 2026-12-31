@@ -180,7 +180,7 @@ No sign-in needed. Lists tables. See [getTables](/database/index-tags#gettables)
 | `table` | A table name. Left out: every table. |
 | `condition` | Left out: exact name. `">="` starts with, `"<="` ends with, `">"`, `"<"`, `"="`, `"!="` and the word forms `gt`, `gte`, `lt`, `lte`, `eq`, `ne`. |
 
-Each item: `{"table", "number_of_records", "size", "number_of_records_in_access_group_<group>"...}`, with only the group counters the caller may see.
+Each item: `{"table", "number_of_records", "size", "last_updated"?, "number_of_records_in_access_group_<group>"...}`, with only the group counters the caller may see.
 
 ### Errors
 
@@ -202,7 +202,7 @@ No sign-in needed. Lists tags. See [getTags](/database/index-tags#gettags).
 | `tag` | A tag. |
 | `condition` | As in [getTables](#gettables). Left out: exact when `tag` is given; with `table` alone, every tag in it. |
 
-With no query at all: every tag in the project, most used first. Each item: `{"table", "tag", "number_of_records"}`.
+With no query at all: every tag in the project, most used first, or least used first with `ascending: true` in `FetchOptions`. Each item: `{"table", "tag", "number_of_records"}`.
 
 ### Errors
 

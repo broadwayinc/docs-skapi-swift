@@ -1,10 +1,16 @@
 # Version History
 
-### Current version: 2.9.11
+### Current version: 2.9.12
 
 ```swift
-.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.11")
+.package(url: "https://github.com/broadwayinc/skapi-swift.git", from: "2.9.12")
 ```
+
+**2.9.12**
+
+- **`getTables` tells when a table last changed.** `last_updated` is the time a record in the table was last added, edited, moved to another access group, or deleted. See [getTables](/database/index-tags#gettables).
+- **`getTags` can list the least used tags first**, with `ascending: true` in `FetchOptions`. Without a table and a tag it was ignored and the most used tags always came first.
+- `skapiVersion` reads `"2.9.12"`.
 
 **2.9.11**
 

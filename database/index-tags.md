@@ -151,12 +151,15 @@ try await skapi.getTables(["table": "my_", "condition": ">="])        // names s
 try await skapi.getTables(["table": "_archive", "condition": "<="])   // names ending with "_archive"
 ```
 
-Each item: `table`, `number_of_records`, `size`, and `number_of_records_in_access_group_<group>` for the groups you may see (`public` for everyone, up to your own group when signed in).
+Each item: `table`, `number_of_records`, `size`, `last_updated`, and `number_of_records_in_access_group_<group>` for the groups you may see (`public` for everyone, up to your own group when signed in).
+
+`last_updated` is when a record in the table was last added, edited, moved to another access group, or deleted, as a 13 digit timestamp. It follows a change within a few seconds. A table that has not changed since December 31, 2026 has none until its next change.
 
 ### getTags
 
 ```swift
 try await skapi.getTags()                                                    // every tag, most used first
+try await skapi.getTags(fetchOptions: FetchOptions(ascending: true))         // every tag, least used first
 try await skapi.getTags(["table": "albums"])                                 // every tag in "albums"
 try await skapi.getTags(["tag": "jazz"])                                     // "jazz" in every table
 try await skapi.getTags(["table": "albums", "tag": "jazz"])                  // exactly "jazz" in "albums"
